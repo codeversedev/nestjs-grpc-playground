@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package tasks;
+
+service TasksService {
+  // Unary
+  rpc CreateTask (CreateTaskRequest) returns (Task);
+  rpc GetTask (TaskById) returns (Task);
+
+  // Server streaming: one message per task
+  rpc ListTasks (ListTasksRequest) returns (stream Task);
+
+  // Client streaming: many tasks in, one summary out
+  rpc ImportTasks (stream CreateTaskRequest) returns (ImportSummary);
+
+  // Bidirectional streaming: each id received emits the updated task
+  rpc ToggleTasks (stream TaskById) returns (stream Task);
+}
+
+message Task {
+  int32 id = 1;
+  string title = 2;
+  bool done = 3;
+}
+
+message CreateTaskRequest {
+  string title = 1;
+}
+
+message TaskById {
+  int32 id = 1;
+}
+
+message ListTasksRequest {
+  // Unset returns every task
+  optional bool done = 1;
+}
+
+message ImportSummary {
+  int32 imported = 1;
+}
